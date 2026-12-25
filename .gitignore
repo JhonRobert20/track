@@ -1,0 +1,36 @@
+# Dependencias y compilación
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Secretos y contraseñas
+.env
+.env.*
+!.env.example
+credenciales*
+*.local.txt
+*.pem
+*.key
+
+# Copias de la base de datos (llevan datos reales y contraseñas cifradas); backup.sh crea la carpeta
+backups/
+*.sql.part
+*.dump
+
+# Configuración local de herramientas y editores
+.claude/
+.vscode/
+.idea/
+
+# Sistema operativo y temporales
+.DS_Store
+Thumbs.db
+desktop.ini
+*:Zone.Identifier
+*.bak
+*.log
+*.tmp
+*.swp
+*~

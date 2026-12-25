@@ -1,0 +1,44 @@
+name: track
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: track
+      POSTGRES_USER: track
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-track}
+    volumes:
+      # Volumen con nombre: los datos sobreviven aunque el contenedor se borre o se caiga.
+      - track_pgdata:/var/lib/postgresql/data
+    ports:
+      # Solo accesible desde tu máquina, para conectarte con DBeaver, psql, etc.
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U track -d track"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      DB_DRIVER: ${DB_DRIVER:-postgres}
+      DATABASE_URL: postgres://track:${POSTGRES_PASSWORD:-track}@db:5432/track
+      JWT_SECRET: ${JWT_SECRET:-cambia-este-secreto-en-local}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  track_pgdata:
